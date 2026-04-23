@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>%PRODUCT_NAME%</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #1a1a2e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      font-family: 'Segoe UI', sans-serif;
+      color: #fff;
+    }
+
+    h1 {
+      margin-bottom: 16px;
+      font-size: 28px;
+      color: #e94560;
+      letter-spacing: 3px;
+    }
+
+    #unity-container {
+      position: relative;
+      width: %WIDTH%px;
+      height: %HEIGHT%px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      background: #231942;
+    }
+
+    #loading-overlay {
+      position: absolute;
+      inset: 0;
+      background: #1a1a2e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    .bar-wrap {
+      width: 280px;
+      height: 6px;
+      background: #333;
+      border-radius: 3px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    #progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #e94560, #ff6b6b);
+      transition: width 0.2s ease;
+    }
+
+    #loading-pct { font-size: 13px; color: #888; }
+
+    footer { margin-top: 12px; font-size: 11px; color: #444; }
+  </style>
+</head>
+<body>
+
+<h1>%PRODUCT_NAME%</h1>
+
+<div id="unity-container">
+  <canvas id="unity-canvas"></canvas>
+
+  <div id="loading-overlay">
+    <div style="font-size:20px; color:#e94560; margin-bottom:8px;">Loading…</div>
+    <div class="bar-wrap">
+      <div id="progress-fill"></div>
+    </div>
+    <div id="loading-pct">0%</div>
+  </div>
+</div>
+
+<footer>Built with Unity %UNITY_VERSION%</footer>
+
+<script>
+  var buildUrl  = "Build";
+  var loaderUrl = buildUrl + "/FlappyComet.loader.js";
+
+  var config = {
+    dataUrl:            buildUrl + "/FlappyComet.data.unityweb",
+    frameworkUrl:       buildUrl + "/FlappyComet.framework.js.unityweb",
+    codeUrl:            buildUrl + "/FlappyComet.wasm.unityweb",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName:        "Sofia",
+    productName:        "FlappyComet",
+    productVersion:     "0.0.20",
+  };
+
+  var overlay = document.getElementById("loading-overlay");
+  var fill    = document.getElementById("progress-fill");
+  var pct     = document.getElementById("loading-pct");
+
+  var script  = document.createElement("script");
+  script.src  = loaderUrl;
+  script.onload = () => {
+    createUnityInstance(document.getElementById("unity-canvas"), config, (p) => {
+      var v = Math.round(p * 100);
+      fill.style.width = v + "%";
+      pct.textContent  = v + "%";
+    })
+    .then(() => { overlay.style.display = "none"; })
+    .catch(err => {
+      pct.textContent = "Error: " + err;
+      console.error(err);
+    });
+  };
+  document.body.appendChild(script);
+</script>
+
+</body>
+</html>
